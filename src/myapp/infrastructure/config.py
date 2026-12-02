@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def read_secret_file(path: str) -> str:
     """Read secret from file.
 
@@ -96,6 +97,7 @@ class BaseConfig:
 
 class DevelopmentConfig(BaseConfig):
     """Represent a domain component."""
+
     SECRET_KEY = "super_secret_key"
     TESTING = True
     DATABASE_URL = get_database_url()
