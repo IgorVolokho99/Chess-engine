@@ -96,7 +96,7 @@ class BaseConfig:
 
 class DevelopmentConfig(BaseConfig):
     """Represent a domain component."""
-
+    SECRET_KEY = "super_secret_key"
     TESTING = True
     DATABASE_URL = get_database_url()
 
