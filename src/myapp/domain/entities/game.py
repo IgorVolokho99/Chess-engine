@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    import datetime
+    import datetime as dt
 
     from src.myapp.domain.enums.game_result import GameResult
     from src.myapp.domain.enums.status import GameStatus
@@ -20,8 +20,8 @@ class Game:
         result: GameResult,
         fen_start: str,
         fen_current: str,
-        created_at: datetime.datetime,
-        finished_at: datetime.datetime,
+        created_at: dt.datetime,
+        finished_at: dt.datetime,
     ) -> None:
         """Initialize the instance."""
         self.id = entity_id

@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    import datetime
+    import datetime as dt
 
 
 class Move:
@@ -15,7 +15,7 @@ class Move:
         user_id: int,
         game_id: int,
         move_number: int,
-        played_at: datetime.datetime,
+        played_at: dt.datetime,
     ) -> None:
         """Initialize the instance."""
         self.id = entity_id

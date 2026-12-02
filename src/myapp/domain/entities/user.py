@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    import datetime
+    import datetime as dt
 
 
 class User:
@@ -15,7 +15,7 @@ class User:
         email: str,
         password_hash: str,
         entity_id: int | None = None,
-        created_at: datetime.datetime | None = None,
+        created_at: dt.datetime | None = None,
     ) -> None:
         """Initialize the instance."""
         self.id = entity_id

@@ -5,7 +5,6 @@ from logging.config import fileConfig
 from pathlib import Path
 
 from alembic import context
-from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
 from src.myapp.infrastructure.config import get_database_url
@@ -16,7 +15,6 @@ from src.myapp.infrastructure.db.base import Base
 # so this will not override them.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(PROJECT_ROOT))
-# load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 # Import all models so Base.metadata knows about them.
 

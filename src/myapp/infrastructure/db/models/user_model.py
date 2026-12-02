@@ -1,6 +1,6 @@
 """Provide application functionality."""
 
-import datetime
+import datetime as dt
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Integer, String
@@ -26,9 +26,9 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(30), unique=True)
     email: Mapped[str] = mapped_column(String(30), unique=True)
     password_hash: Mapped[str] = mapped_column(String(500))
-    created_at: Mapped[datetime.datetime] = mapped_column(
+    created_at: Mapped[dt.datetime] = mapped_column(
         DateTime,
-        default=datetime.datetime.now,
+        default=dt.datetime.now,
     )
 
     games: Mapped[list[Game]] = relationship(

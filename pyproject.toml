@@ -24,8 +24,7 @@ dev = [
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    # Mutually exclusive with the corresponding enabled rules (D211, D212),
-    # and redundant with Ruff's formatter, respectively.
+    "CPY001",
 ]
 exclude = [
     "tests/*"

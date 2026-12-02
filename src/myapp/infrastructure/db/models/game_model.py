@@ -1,6 +1,6 @@
 """Provide application functionality."""
 
-import datetime
+import datetime as dt
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
@@ -25,11 +25,11 @@ class Game(Base):
     result: Mapped[GameResult]
     fen_start: Mapped[str] = Column(String(100))
     fen_current: Mapped[str] = Column(String(100))
-    created_at: Mapped[datetime.datetime] = Column(
+    created_at: Mapped[dt.datetime] = Column(
         DateTime,
-        default=datetime.datetime.now,
+        default=dt.datetime.now,
     )
-    finished_at: Mapped[datetime.datetime] = Column(DateTime)
+    finished_at: Mapped[dt.datetime] = Column(DateTime)
 
     user: Mapped[User] = relationship(back_populates="games")
     moves: Mapped[list[Move]] = relationship(

@@ -1,6 +1,6 @@
 """Provide application functionality."""
 
-import datetime
+import datetime as dt
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer
@@ -17,11 +17,11 @@ class Move(Base):
 
     __tablename__ = "moves"
 
-    id: [int] = Column(Integer, unique=True, autoincrement=True, primary_key=True)
-    user_id: [int] = Column(Integer, ForeignKey("users.id"))
-    game_id: [int] = Column(Integer, ForeignKey("games.id"))
-    move_number: [int] = Column(Integer)
-    played_at: [datetime.datetime] = Column(DateTime, default=datetime.datetime.now)
+    id: Mapped[int] = Column(Integer, unique=True, autoincrement=True, primary_key=True)
+    user_id: Mapped[int] = Column(Integer, ForeignKey("users.id"))
+    game_id: Mapped[int] = Column(Integer, ForeignKey("games.id"))
+    move_number: Mapped[int] = Column(Integer)
+    played_at: Mapped[dt.datetime] = Column(DateTime, default=dt.datetime.now)
 
     user: Mapped[User] = relationship(back_populates="moves")
     game: Mapped[Game] = relationship(back_populates="moves")
