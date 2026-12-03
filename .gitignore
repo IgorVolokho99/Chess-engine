@@ -213,3 +213,5 @@ __marimo__/
 .idea
 
 secrets/
+*app.json
+*app.jsonl
