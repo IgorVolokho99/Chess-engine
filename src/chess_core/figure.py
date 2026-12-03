@@ -2,11 +2,11 @@
 
 from typing import TYPE_CHECKING
 
-from src.engine.coord import Coord, CoordCastling, CoordWithTransform
-from src.engine.enums import Color, FigureType
+from src.chess_core.coord import Coord, CoordCastling, CoordWithTransform
+from src.chess_core.enums import Color, FigureType
 
 if TYPE_CHECKING:
-    from src.engine.fen_state import FenState
+    from src.chess_core.fen_state import FenState
 
 from_char_to_figure = {
     "K": FigureType.king,

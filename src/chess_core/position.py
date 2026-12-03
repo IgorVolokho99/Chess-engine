@@ -1,9 +1,9 @@
 """Модуль, который содержит реализацию шахматной позиции."""
 
-from src.engine.coord import Coord
-from src.engine.enums import Color
-from src.engine.fen_state import FenState
-from src.engine.figure import Figure
+from src.chess_core.coord import Coord
+from src.chess_core.enums import Color
+from src.chess_core.fen_state import FenState
+from src.chess_core.figure import Figure
 
 
 class Position:

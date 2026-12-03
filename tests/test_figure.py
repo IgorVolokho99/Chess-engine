@@ -2,9 +2,9 @@ from pprint import pprint
 
 import pytest
 
-from src.engine.enums import Color
-from src.engine.figure import Figure
-from src.engine.position import Position
+from src.chess_core.enums import Color
+from src.chess_core.figure import Figure
+from src.chess_core.position import Position
 
 
 class TestFigure:

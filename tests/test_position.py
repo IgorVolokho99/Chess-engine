@@ -1,8 +1,8 @@
 import pytest
 
-from src.engine.coord import Coord
-from src.engine.enums import Color
-from src.engine.position import Position
+from src.chess_core.coord import Coord
+from src.chess_core.enums import Color
+from src.chess_core.position import Position
 
 
 class TestPosition:

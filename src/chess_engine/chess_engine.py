@@ -1,24 +1,16 @@
-"""Search-tree nodes and a simple chess-engine traversal."""
+"""Chess-engine class."""
 
 import logging
 import time
 
-from src.engine.enums import Color
-from src.engine.position import Position
+from src.chess_core.enums import Color
+from src.chess_core.position import Position
+from src.chess_engine.node import Node
 from src.shared.logger.logger import setup_logging
 
 setup_logging(level=logging.DEBUG)
 
 logger = logging.getLogger(__name__)
-
-
-class Node:
-    """A node holding a chess position in the search tree."""
-
-    def __init__(self, position: Position) -> None:
-        """Initialize a node for a position."""
-        self.position = position
-        self.children = []
 
 
 class ChessEngine:
@@ -53,6 +45,7 @@ class ChessEngine:
                 node.position.board[move.y][move.x] = figure.char
                 node.position.board[figure.coord.y][figure.coord.x] = "-"
                 node.position.fen_state.active_color = next_color
+                # Обработать изменение полей
                 new_fen = node.position.generate_fen_from_board()
                 node.position.fen_state.active_color = current_color
                 node.position.board[figure.coord.y][figure.coord.x] = figure.char
