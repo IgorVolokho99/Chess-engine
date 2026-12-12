@@ -253,7 +253,7 @@ class TestFigure:
     )
     def test_check_to_white_king_pawn_with_check(self, fen: str, comment: str) -> None:
         pos = Position(fen)
-        assert not Figure.check_to_king(
+        assert Figure.check_to_king(
             pos._board, pos._coord_of_white_king, Color.white
         )
 
@@ -266,7 +266,7 @@ class TestFigure:
     )
     def test_check_to_black_king_pawn_with_check(self, fen: str, comment: str) -> None:
         pos = Position(fen)
-        assert not Figure.check_to_king(
+        assert Figure.check_to_king(
             pos._board, pos._coord_of_black_king, Color.black
         )
 

@@ -622,6 +622,7 @@ class Figure:
                         board[knight_y][knight_x] = cell
 
             case FigureType.pawn:
+                self._generate_en_passant(board, coord_of_king, fen_state)
                 if self.color is Color.white:
                     # left up
                     move_y, move_x = self.coord.y - 1, self.coord.x - 1
@@ -648,16 +649,6 @@ class Figure:
                                     self.possible_moves.append(Coord(move_y, move_x))
                             board[self.coord.y][self.coord.x] = self.char
                             board[move_y][move_x] = cell
-                        elif (
-                            fen_state.en_passant_cell
-                            and Coord(move_y, move_x) == fen_state.en_passant_cell
-                        ):
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[move_y][move_x] = self.char
-                            if not self.check_to_king(board, coord_of_king, self.color):
-                                self.possible_moves.append(fen_state.en_passant_cell)
-                            board[self.coord.y][self.coord.x] = self.char
-                            board[move_y][move_x] = cell
                     # right up
                     move_y, move_x = self.coord.y - 1, self.coord.x + 1
                     if 0 <= move_y < BOARD_SIZE and 0 <= move_x < BOARD_SIZE:
@@ -681,16 +672,6 @@ class Figure:
                                     )
                                 else:
                                     self.possible_moves.append(Coord(move_y, move_x))
-                            board[self.coord.y][self.coord.x] = self.char
-                            board[move_y][move_x] = cell
-                        elif (
-                            fen_state.en_passant_cell
-                            and Coord(move_y, move_x) == fen_state.en_passant_cell
-                        ):
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[move_y][move_x] = self.char
-                            if not self.check_to_king(board, coord_of_king, self.color):
-                                self.possible_moves.append(fen_state.en_passant_cell)
                             board[self.coord.y][self.coord.x] = self.char
                             board[move_y][move_x] = cell
                     move_y, move_x = self.coord.y - 1, self.coord.x
@@ -719,6 +700,7 @@ class Figure:
                             board[move_y][move_x] = cell
                             if self.coord.y == WHITE_PAWN_START_RANK:
                                 move_y, move_x = self.coord.y - 2, self.coord.x
+                                cell = board[move_y][move_x]
                                 if cell == "-":
                                     board[self.coord.y][self.coord.x] = "-"
                                     board[move_y][move_x] = self.char
@@ -756,22 +738,6 @@ class Figure:
                                     )
                                 else:
                                     self.possible_moves.append(Coord(move_y, move_x))
-                            elif (
-                                fen_state.en_passant_cell
-                                and Coord(move_y, move_x) == fen_state.en_passant_cell
-                            ):
-                                board[self.coord.y][self.coord.x] = "-"
-                                board[move_y][move_x] = self.char
-                                if not self.check_to_king(
-                                    board,
-                                    coord_of_king,
-                                    self.color,
-                                ):
-                                    self.possible_moves.append(
-                                        fen_state.en_passant_cell,
-                                    )
-                                board[self.coord.y][self.coord.x] = self.char
-                                board[move_y][move_x] = cell
                             board[self.coord.y][self.coord.x] = self.char
                             board[move_y][move_x] = cell
                     # right down
@@ -799,16 +765,6 @@ class Figure:
                                     self.possible_moves.append(Coord(move_y, move_x))
                             board[self.coord.y][self.coord.x] = self.char
                             board[move_y][move_x] = cell
-                        elif (
-                            fen_state.en_passant_cell
-                            and Coord(move_y, move_x) == fen_state.en_passant_cell
-                        ):
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[move_y][move_x] = self.char
-                            if not self.check_to_king(board, coord_of_king, self.color):
-                                self.possible_moves.append(fen_state.en_passant_cell)
-                            board[self.coord.y][self.coord.x] = self.char
-                            board[move_y][move_x] = cell
                     move_y, move_x = self.coord.y + 1, self.coord.x
                     if 0 <= move_y < BOARD_SIZE and 0 <= move_x < BOARD_SIZE:
                         cell = board[move_y][move_x]
@@ -834,7 +790,8 @@ class Figure:
                             board[self.coord.y][self.coord.x] = self.char
                             board[move_y][move_x] = cell
                             if self.coord.y == BLACK_PAWN_START_RANK:
-                                move_y, move_x = self.coord.y - 2, self.coord.x
+                                move_y, move_x = self.coord.y + 2, self.coord.x
+                                cell = board[move_y][move_x]
                                 if cell == "-":
                                     board[self.coord.y][self.coord.x] = "-"
                                     board[move_y][move_x] = self.char
@@ -843,23 +800,9 @@ class Figure:
                                         coord_of_king,
                                         self.color,
                                     ):
-                                        if move_y == BLACK_PROMOTION_RANK:
-                                            self.possible_moves.append(
-                                                CoordWithTransform(move_y, move_x, "Q"),
-                                            )
-                                            self.possible_moves.append(
-                                                CoordWithTransform(move_y, move_x, "R"),
-                                            )
-                                            self.possible_moves.append(
-                                                CoordWithTransform(move_y, move_x, "B"),
-                                            )
-                                            self.possible_moves.append(
-                                                CoordWithTransform(move_y, move_x, "N"),
-                                            )
-                                        else:
-                                            self.possible_moves.append(
-                                                Coord(move_y, move_x),
-                                            )
+                                        self.possible_moves.append(
+                                            Coord(move_y, move_x),
+                                        )
                                     board[self.coord.y][self.coord.x] = self.char
                                     board[move_y][move_x] = cell
             case FigureType.king:
@@ -1024,154 +967,83 @@ class Figure:
                         board[self.coord.y][self.coord.x] = self.char
                         board[king_y][king_x] = cell
 
-                if self.char.isupper():
-                    if fen_state.white_long_castling and not self.check_to_king(
-                        board,
-                        coord_of_king,
-                        self.color,
-                    ):
-                        left_1 = board[7][3]
-                        left_2 = board[7][2]
-                        left_3 = board[7][1]
-                        if left_1 == "-" and left_2 == "-" and left_3 == "-":
-                            king_y, king_x = 7, 3
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[king_y][king_x] = self.char
-                            if not self.check_to_king(
-                                board,
-                                Coord(king_y, king_x),
-                                self.color,
-                            ):
-                                board[self.coord.y][self.coord.x] = self.char
-                                board[king_y][king_x] = "-"
-                                king_y, king_x = 7, 2
-                                board[self.coord.y][self.coord.x] = "-"
-                                board[king_y][king_x] = self.char
-                                if not self.check_to_king(
-                                    board,
-                                    Coord(king_y, king_x),
-                                    self.color,
-                                ):
-                                    board[self.coord.y][self.coord.x] = self.char
-                                    board[king_y][king_x] = "-"
-                                    king_y, king_x = 7, 1
-                                    board[self.coord.y][self.coord.x] = "-"
-                                    board[king_y][king_x] = self.char
-                                    if not self.check_to_king(
-                                        board,
-                                        Coord(king_y, king_x),
-                                        self.color,
-                                    ):
-                                        self.possible_moves.append(
-                                            CoordCastling(king_y, king_x, "Q"),
-                                        )
-                                    board[self.coord.y][self.coord.x] = self.char
-                                    board[king_y][king_x] = "-"
-                    if fen_state.white_short_castling and not self.check_to_king(
-                        board,
-                        coord_of_king,
-                        self.color,
-                    ):
-                        right_1 = board[7][5]
-                        right_2 = board[7][6]
-                        if right_1 == "-" and right_2 == "-":
-                            king_y, king_x = 7, 5
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[king_y][king_x] = self.char
-                            if not self.check_to_king(
-                                board,
-                                Coord(king_y, king_x),
-                                self.color,
-                            ):
-                                board[self.coord.y][self.coord.x] = self.char
-                                board[king_y][king_x] = "-"
-                                king_y, king_x = 7, 6
-                                board[self.coord.y][self.coord.x] = "-"
-                                board[king_y][king_x] = self.char
-                                if not self.check_to_king(
-                                    board,
-                                    Coord(king_y, king_x),
-                                    self.color,
-                                ):
-                                    self.possible_moves.append(
-                                        CoordCastling(king_y, king_x, "K"),
-                                    )
-                                board[self.coord.y][self.coord.x] = self.char
-                                board[king_y][king_x] = "-"
-                else:
-                    if fen_state.black_long_castling and not self.check_to_king(
-                        board,
-                        coord_of_king,
-                        self.color,
-                    ):
-                        left_1 = board[0][3]
-                        left_2 = board[0][2]
-                        left_3 = board[0][1]
-                        if left_1 == "-" and left_2 == "-" and left_3 == "-":
-                            king_y, king_x = 0, 3
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[king_y][king_x] = self.char
-                            if not self.check_to_king(
-                                board,
-                                Coord(king_y, king_x),
-                                self.color,
-                            ):
-                                board[self.coord.y][self.coord.x] = self.char
-                                board[king_y][king_x] = "-"
-                                king_y, king_x = 0, 2
-                                board[self.coord.y][self.coord.x] = "-"
-                                board[king_y][king_x] = self.char
-                                if not self.check_to_king(
-                                    board,
-                                    Coord(king_y, king_x),
-                                    self.color,
-                                ):
-                                    board[self.coord.y][self.coord.x] = self.char
-                                    board[king_y][king_x] = "-"
-                                    king_y, king_x = 0, 1
-                                    board[self.coord.y][self.coord.x] = "-"
-                                    board[king_y][king_x] = self.char
-                                    if not self.check_to_king(
-                                        board,
-                                        Coord(king_y, king_x),
-                                        self.color,
-                                    ):
-                                        self.possible_moves.append(
-                                            CoordCastling(king_y, king_x, "q"),
-                                        )
-                                    board[self.coord.y][self.coord.x] = self.char
-                                    board[king_y][king_x] = "-"
-                    if fen_state.black_short_castling and not self.check_to_king(
-                        board,
-                        coord_of_king,
-                        self.color,
-                    ):
-                        right_1 = board[0][5]
-                        right_2 = board[0][6]
-                        if right_1 == "-" and right_2 == "-":
-                            king_y, king_x = 0, 5
-                            board[self.coord.y][self.coord.x] = "-"
-                            board[king_y][king_x] = self.char
-                            if not self.check_to_king(
-                                board,
-                                Coord(king_y, king_x),
-                                self.color,
-                            ):
-                                board[self.coord.y][self.coord.x] = self.char
-                                board[king_y][king_x] = "-"
-                                king_y, king_x = 7, 6
-                                board[self.coord.y][self.coord.x] = "-"
-                                board[king_y][king_x] = self.char
-                                if not self.check_to_king(
-                                    board,
-                                    Coord(king_y, king_x),
-                                    self.color,
-                                ):
-                                    self.possible_moves.append(
-                                        CoordCastling(king_y, king_x, "k"),
-                                    )
-                            board[self.coord.y][self.coord.x] = self.char
-                            board[king_y][king_x] = "-"
+                self._generate_castling_moves(board, fen_state)
+
+    def _generate_en_passant(
+        self,
+        board: list[list],
+        coord_of_king: Coord,
+        fen_state: FenState,
+    ) -> None:
+        """Add an en passant capture if the resulting board keeps the king safe."""
+        target = fen_state.en_passant_cell
+        white = self.color is Color.white
+        capture_rank = BLACK_PAWN_START_RANK + 2 if white else WHITE_PAWN_START_RANK - 2
+        direction = -1 if white else 1
+        enemy_pawn = "p" if white else "P"
+        origin = self.coord
+        if (
+            target is None
+            or origin.y != capture_rank
+            or target.y != origin.y + direction
+            or abs(target.x - origin.x) != 1
+            or board[target.y][target.x] != "-"
+            or board[origin.y][target.x] != enemy_pawn
+        ):
+            return
+
+        trial = board.copy()
+        trial[origin.y] = board[origin.y].copy()
+        trial[target.y] = board[target.y].copy()
+        trial[origin.y][origin.x] = "-"
+        trial[origin.y][target.x] = "-"
+        trial[target.y][target.x] = self.char
+        if not self.check_to_king(trial, coord_of_king, self.color):
+            self.possible_moves.append(target)
+
+    def _generate_castling_moves(
+        self,
+        board: list[list],
+        fen_state: FenState,
+    ) -> None:
+        """Add castling moves when the rook, path, and king are eligible."""
+        white = self.color is Color.white
+        rank = BOARD_SIZE - 1 if white else 0
+        if self.coord != Coord(rank, 4):
+            return
+        if self.check_to_king(board, self.coord, self.color):
+            return
+
+        rook = "R" if white else "r"
+        sides = (
+            (fen_state.white_long_castling, fen_state.white_short_castling)
+            if white
+            else (fen_state.black_long_castling, fen_state.black_short_castling)
+        )
+        for allowed, rook_file, transit, destination, flag in (
+            (sides[0], 0, 3, 2, "Q"),
+            (sides[1], 7, 5, 6, "K"),
+        ):
+            if not allowed or board[rank][rook_file] != rook:
+                continue
+            start, end = sorted((rook_file, self.coord.x))
+            if any(board[rank][file] != "-" for file in range(start + 1, end)):
+                continue
+
+            trial = board.copy()
+            trial[rank] = board[rank].copy()
+            trial[rank][self.coord.x] = "-"
+            trial[rank][transit] = self.char
+            if self.check_to_king(trial, Coord(rank, transit), self.color):
+                continue
+
+            trial[rank][transit] = rook
+            trial[rank][rook_file] = "-"
+            trial[rank][destination] = self.char
+            if not self.check_to_king(trial, Coord(rank, destination), self.color):
+                self.possible_moves.append(
+                    CoordCastling(rank, destination, flag if white else flag.lower()),
+                )
 
     @staticmethod
     def check_to_king(board: list[list], coord_of_king: Coord, color: Color) -> bool:
@@ -1348,16 +1220,14 @@ class Figure:
             if (
                 pawn_y >= 0
                 and pawn_x >= 0
-                and board[pawn_y][pawn_x].isupper() != my_case
-                and board[pawn_y][pawn_x].isupper() == "P"
+                and board[pawn_y][pawn_x] == "p"
             ):
                 return True
             pawn_x = coord_of_king.x + 1
             if (
                 pawn_y >= 0
                 and pawn_x < BOARD_SIZE
-                and board[pawn_y][pawn_x].isupper() != my_case
-                and board[pawn_y][pawn_x].isupper() == "P"
+                and board[pawn_y][pawn_x] == "p"
             ):
                 return True
         else:
@@ -1366,16 +1236,14 @@ class Figure:
             if (
                 pawn_y < BOARD_SIZE
                 and pawn_x >= 0
-                and board[pawn_y][pawn_x].isupper() != my_case
-                and board[pawn_y][pawn_x].isupper() == "P"
+                and board[pawn_y][pawn_x] == "P"
             ):
                 return True
             pawn_x = coord_of_king.x + 1
             if (
                 pawn_y < BOARD_SIZE
                 and pawn_x < BOARD_SIZE
-                and board[pawn_y][pawn_x].isupper() != my_case
-                and board[pawn_y][pawn_x].isupper() == "P"
+                and board[pawn_y][pawn_x] == "P"
             ):
                 return True
 
@@ -1390,7 +1258,7 @@ class Figure:
                 return True
 
         king_y, king_x = coord_of_king.y + 1, coord_of_king.x - 1
-        if king_y < BOARD_SIZE and king_x < BOARD_SIZE:
+        if king_y < BOARD_SIZE and king_x >= 0:
             cell = board[king_y][king_x]
             if (
                 cell.isupper() != board[coord_of_king.y][coord_of_king.x].isupper()
@@ -1426,7 +1294,7 @@ class Figure:
                 return True
 
         king_y, king_x = coord_of_king.y - 1, coord_of_king.x
-        if king_y < BOARD_SIZE and king_x >= 0:
+        if king_y >= 0:
             cell = board[king_y][king_x]
             if (
                 cell.isupper() != board[coord_of_king.y][coord_of_king.x].isupper()

@@ -1,9 +1,14 @@
 """Модуль, который содержит реализацию шахматной позиции."""
 
-from src.chess_core.coord import Coord
+from copy import copy
+
+from src.chess_core.coord import Coord, CoordCastling, CoordEnPassant
 from src.chess_core.enums import Color
 from src.chess_core.fen_state import FenState
 from src.chess_core.figure import Figure
+
+QUEENSIDE_KING_FILE = 2
+PAWN_DOUBLE_STEP = 2
 
 
 class Position:
@@ -106,6 +111,8 @@ class Position:
                         s += str(counter)
                     s += cell
                     counter = 0
+            if counter:
+                s += str(counter)
             if counter != 0:
                 s += str(counter)
 
@@ -126,11 +133,12 @@ class Position:
         if self._fen_state.black_long_castling:
             fen += "q"
 
-        if fen[-1] == " ":
-            fen += "- "
+        fen = fen + "-" if fen.endswith(" ") else fen
+        fen += " "
 
         if self._fen_state.en_passant_cell is not None:
-            fen += self._fen_state.el_passant_cell.chess_string_visualization()
+            en_passant = self._fen_state.en_passant_cell.chess_string_visualization()
+            fen += en_passant.lower() + " "
         else:
             fen += "- "
 
@@ -189,12 +197,68 @@ class Position:
                         pass
 
     def make_move(self, figure: Figure, move_from: Coord, move_to: Coord) -> None:
-        """Perform this operation."""
-        if move_to is Coord:
-            self._board[move_to.y][move_to.x] = self._board[move_from.y][move_from.x]
-            figure.coord = move_to
+        """Apply a generated move and refresh the position."""
+        self._apply_move_to_board(move_from, move_to)
+        figure.coord = Coord(move_to.y, move_to.x)
+        self._fen = self.generate_fen_from_board()
+        self._white_figures.clear()
+        self._black_figures.clear()
+        self._white_coords.clear()
+        self._black_coords.clear()
+        self._initialize()
+
+    def after_move(self, move_from: Coord, move_to: Coord) -> Position:
+        """Build a search child from a generated move without changing the parent."""
+        child = copy(self)
+        child._board = [row.copy() for row in self._board]  # noqa: SLF001
+        child._fen_state = copy(self._fen_state)  # noqa: SLF001
+        child._apply_move_to_board(move_from, move_to)  # noqa: SLF001
+        return Position(child.generate_fen_from_board())
+
+    def _apply_move_to_board(self, move_from: Coord, move_to: Coord) -> None:
+        """Update board squares and FEN state for a generated move."""
+        piece = self._board[move_from.y][move_from.x]
+        captured = self._board[move_to.y][move_to.x]
+        white = piece.isupper()
+        state = self._fen_state
+
+        if isinstance(move_to, CoordCastling):
+            rook_from, rook_to = (0, 3) if move_to.x == QUEENSIDE_KING_FILE else (7, 5)
+            row = self._board[move_from.y]
+            row[rook_to], row[rook_from] = row[rook_from], "-"
+        elif isinstance(move_to, CoordEnPassant):
+            self._board[move_from.y][move_to.x] = "-"
+
+        if (piece == "K" or (piece == "R" and move_from == Coord(7, 0))) or (
+            captured == "R" and move_to == Coord(7, 0)
+        ):
+            state.white_long_castling = False
+        if (piece == "K" or (piece == "R" and move_from == Coord(7, 7))) or (
+            captured == "R" and move_to == Coord(7, 7)
+        ):
+            state.white_short_castling = False
+        if (piece == "k" or (piece == "r" and move_from == Coord(0, 0))) or (
+            captured == "r" and move_to == Coord(0, 0)
+        ):
+            state.black_long_castling = False
+        if (piece == "k" or (piece == "r" and move_from == Coord(0, 7))) or (
+            captured == "r" and move_to == Coord(0, 7)
+        ):
+            state.black_short_castling = False
+
+        self._board[move_to.y][move_to.x] = piece
+        self._board[move_from.y][move_from.x] = "-"
+        state.en_passant_cell = None
+        if piece.lower() == "p" and abs(move_to.y - move_from.y) == PAWN_DOUBLE_STEP:
+            target_rank = (move_from.y + move_to.y) // 2
+            state.en_passant_cell = CoordEnPassant(target_rank, move_from.x)
+        if piece.lower() == "p" or captured != "-":
+            state.moves_without_pawn = 0
         else:
-            pass
+            state.moves_without_pawn += 1
+        if not white:
+            state.move_clock += 1
+        state.active_color = Color.black if white else Color.white
 
     def is_win(self) -> True:
         """Perform this operation."""

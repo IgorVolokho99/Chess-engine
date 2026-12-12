@@ -32,25 +32,11 @@ class ChessEngine:
             else node.position.black_figures
         )
 
-        children = []
-        next_color = (
-            Color.white
-            if node.position.fen_state.active_color is Color.black
-            else Color.black
-        )
-        current_color = node.position.fen_state.active_color
-        for figure in active_figures:
-            for move in figure.possible_moves:
-                old_figure = node.position.board[move.y][move.x]
-                node.position.board[move.y][move.x] = figure.char
-                node.position.board[figure.coord.y][figure.coord.x] = "-"
-                node.position.fen_state.active_color = next_color
-                # Обработать изменение полей
-                new_fen = node.position.generate_fen_from_board()
-                node.position.fen_state.active_color = current_color
-                node.position.board[figure.coord.y][figure.coord.x] = figure.char
-                node.position.board[move.y][move.x] = old_figure
-                children.append(Position(new_fen))
+        children = [
+            node.position.after_move(figure.coord, move)
+            for figure in active_figures
+            for move in figure.possible_moves
+        ]
 
         amount_of_moves += 1
 
@@ -72,7 +58,7 @@ def main() -> None:
     chess_engine = ChessEngine(node)
 
     start_time = time.perf_counter()
-    result = chess_engine.generate_tree(node, 5, 0)
+    result = chess_engine.generate_tree(node, 7, 0)
     logger.info(f"Time: {time.perf_counter() - start_time} \nResult equals: {result}.")
 
 
