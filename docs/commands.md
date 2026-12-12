@@ -8,11 +8,11 @@ source $HOME/.local/bin/env
 ```
 
 ```
-uv python install 3.14
+uv python install 3.15
 ```
 
 ```
-uv python pin 3.14
+uv python pin 3.15
 ```
 
 ```angular2html
