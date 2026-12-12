@@ -1,12 +1,9 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Registration success</title>
-  </head>
-
-  <body>
-    <h1>Registration successful</h1>
-    <p>User id: {{ user_id }}</p>
-  </body>
-</html>
+{% extends "base.html" %}
+{% block title %}Account created | Chess Club{% endblock %}
+{% block content %}
+  <section class="auth-card success-card">
+    <h1>Account created</h1>
+    <p class="auth-description">Your Chess Club account is ready.</p>
+    <a class="button" href="{{ url_for('auth.login_page') }}">Log in</a>
+  </section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="auth-layout">
+    <figure class="auth-art">
+      {% set ranks = ["r bqkbnr", "pppp ppp", "  n     ", "    p   ", "  B P   ", "     N  ", "PPPP PPP", "RNBQK  R"] %}
+      {% set board_label = "Italian Game after 3.Bc4, White at the bottom" %}
+      {% include "_board.html" %}
+      <figcaption><strong>Italian Game</strong><span>1.e4 e5 &nbsp; 2.Nf3 Nc6 &nbsp; 3.Bc4</span></figcaption>
+    </figure>
+    <section class="auth-card" aria-labelledby="auth-title">
+      {% block form %}{% endblock %}
+    </section>
+  </div>
+{% endblock %}

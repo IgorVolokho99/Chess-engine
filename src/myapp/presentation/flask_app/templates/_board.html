@@ -1,0 +1,18 @@
+{% set ranks = ranks|default(["rnbqkbnr", "pppppppp", "        ", "        ", "        ", "        ", "PPPPPPPP", "RNBQKBNR"]) %}
+{% set pieces = {"k":"♚", "q":"♛", "r":"♜", "b":"♝", "n":"♞", "p":"♟"} %}
+<div class="board-frame" role="img" aria-label="{{ board_label|default('Chess starting position, White at the bottom') }}">
+  <div class="board">
+    {% for rank in ranks %}
+      {% set row = loop.index0 %}
+      {% for piece in rank %}
+        <span class="square {{ 'dark' if (row + loop.index0) % 2 else 'light' }}" data-square="{{ 'abcdefgh'[loop.index0] }}{{ 8-row }}">
+          {% if loop.first %}<small class="rank">{{ 8 - row }}</small>{% endif %}
+          {% if row == 7 %}<small class="file">{{ "abcdefgh"[loop.index0] }}</small>{% endif %}
+          {% if piece != " " %}
+            <span class="piece {{ 'white' if piece.isupper() else 'black' }}">{{ pieces[piece|lower] }}</span>
+          {% endif %}
+        </span>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
